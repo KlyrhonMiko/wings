@@ -1,218 +1,214 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { RotateCcw, History } from "lucide-react";
 
-import { FlavorManager } from "@/components/FlavorManager"; // Import FlavorManager
+import { useOrders } from "@/hooks/useOrders";
+import { useCustomers } from "@/hooks/useCustomers";
+import { useExport } from "@/hooks/useExport";
+import { groupByPerson, countByFlavorForCustomer } from "@/lib/utils";
 
-interface Order {
-  id: number;
-  flavor: string;
-}
-
-const DEFAULT_FLAVORS = [
-  "Sizzling Sisig",
-  "Takoyaki",
-  "Classic Buffalo",
-  "Extra Spicy Buffalo",
-  "Nacho Cheese",
-  "Salted Egg",
-  "Honey Garlic",
-  "Butter 'n Basil",
-  "Korean BBQ",
-  "Garlic Parmesan",
-  "Yangnyeom",
-  "Spicy Maple",
-];
+import { LoadingScreen } from "@/components/LoadingScreen";
+import { Header } from "@/components/Header";
+import { FlavorGrid } from "@/components/FlavorGrid";
+import { CustomerSelector } from "@/components/CustomerSelector";
+import { OrderItems } from "@/components/OrderItems";
+import { ReceiptDialog } from "@/components/ReceiptDialog";
+import { HistoryDialog } from "@/components/HistoryDialog";
+import { EndSessionDialog } from "@/components/EndSessionDialog";
+import { ExportReceipt } from "@/components/ExportReceipt";
 
 export default function Home() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [flavors, setFlavors] = useState<string[]>(DEFAULT_FLAVORS);
-  const [isLoaded, setIsLoaded] = useState(false);
+  // ── Hooks ──
+  const {
+    orders,
+    confirmedBatches,
+    allSessionOrders,
+    addOrder,
+    incrementFlavor,
+    decrementFlavor,
+    confirmOrder,
+    clearOrders,
+    resetSession,
+  } = useOrders();
 
-  // Load flavors from localStorage on mount
-  useEffect(() => {
-    const savedFlavors = localStorage.getItem("wing-flavors");
-    if (savedFlavors) {
-      try {
-        setFlavors(JSON.parse(savedFlavors));
-      } catch (e) {
-        console.error("Failed to parse flavors", e);
-      }
-    }
-    setIsLoaded(true);
-  }, []);
+  const {
+    flavors,
+    customers,
+    orderingFor,
+    effectiveCustomer,
+    isLoaded,
+    setOrderingFor,
+    addFlavor,
+    editFlavor,
+    deleteFlavor,
+    addCustomer,
+    removeCustomer,
+    clearCustomers,
+  } = useCustomers();
 
-  // Save flavors to localStorage whenever they change
-  useEffect(() => {
-    if (isLoaded) {
-      localStorage.setItem("wing-flavors", JSON.stringify(flavors));
-    }
-  }, [flavors, isLoaded]);
+  const { receiptRef, exporting, exportAsImage, exportAsPdf } = useExport();
 
-  const handleAddOrder = (flavor: string) => {
-    const newOrder = {
-      id: Date.now(),
-      flavor,
-    };
-    setOrders((prev) => [newOrder, ...prev]);
-  };
+  // ── Local UI state ──
+  const [receiptOpen, setReceiptOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [endSessionOpen, setEndSessionOpen] = useState(false);
 
-  const removeOrder = (id: number) => {
-    setOrders((prev) => prev.filter((o) => o.id !== id));
-  };
-
-  const handleAddFlavor = (newFlavor: string) => {
-    if (!flavors.includes(newFlavor)) {
-      setFlavors([...flavors, newFlavor]);
-    }
-  };
-
-  const handleEditFlavor = (oldFlavor: string, newFlavor: string) => {
-    setFlavors(flavors.map(f => f === oldFlavor ? newFlavor : f));
-  };
-
-  const handleDeleteFlavor = (flavorToDelete: string) => {
-    setFlavors(flavors.filter(f => f !== flavorToDelete));
-  };
-
-
-
-
-  const incrementFlavor = (flavor: string) => {
-    handleAddOrder(flavor);
-  };
-
-  const decrementFlavor = (flavor: string) => {
-    // Find the last order with this flavor
-    const lastOrderIndex = orders.map(o => o.flavor).lastIndexOf(flavor);
-    if (lastOrderIndex !== -1) {
-      const orderToRemove = orders[lastOrderIndex];
-      removeOrder(orderToRemove.id);
-    }
-  };
-
-  // Calculate order summary
-  const orderSummary = orders.reduce((acc, order) => {
-    acc[order.flavor] = (acc[order.flavor] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
+  // ── Derived data ──
+  const byPerson = groupByPerson(orders);
+  const activeCustomerCounts = countByFlavorForCustomer(
+    orders,
+    effectiveCustomer
+  );
   const totalWings = orders.length;
 
+  // ── Handlers ──
+  const handleSelectFlavor = (flavor: string) => {
+    addOrder(flavor, orderingFor);
+  };
+
+  const handleConfirmOrder = () => {
+    confirmOrder();
+    setReceiptOpen(false);
+  };
+
+  const handleNewSession = () => {
+    resetSession();
+    clearCustomers();
+    setEndSessionOpen(false);
+  };
+
+  // ── Loading ──
   if (!isLoaded) {
-    return null; // or a loading spinner
+    return <LoadingScreen />;
   }
 
   return (
-    <main className="flex flex-col md:flex-row h-screen w-full bg-slate-50 overflow-hidden">
-      {/* Left Side: Flavor Grid */}
-      <div className="flex-1 p-6 overflow-y-auto">
-        <div className="max-w-4xl mx-auto h-full flex flex-col">
-          <header className="mb-6 flex justify-between items-center">
-            <div>
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900">Wingman POS</h1>
-              <p className="text-slate-500">Quickly record flavor entries.</p>
-            </div>
-            <FlavorManager
-              flavors={flavors}
-              onAddFlavor={handleAddFlavor}
-              onEditFlavor={handleEditFlavor}
-              onDeleteFlavor={handleDeleteFlavor}
-            />
-          </header>
-
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 flex-1 content-start">
-            {flavors.map((flavor) => (
-              <button
-                key={flavor}
-                onClick={() => handleAddOrder(flavor)}
-                className="flex flex-col items-center justify-center p-6 h-32 bg-white rounded-xl shadow-sm border-2 border-slate-100 hover:border-indigo-500 hover:shadow-md transition-all active:scale-95 group"
-              >
-                <span className="text-xl font-bold text-slate-800 group-hover:text-indigo-600">{flavor}</span>
-              </button>
-            ))}
-
-
-          </div>
-        </div>
+    <main className="flex flex-col md:flex-row min-h-[100dvh] md:h-[100dvh] w-full md:overflow-hidden">
+      {/* ───── Left: Menu Grid ───── */}
+      <div className="flex-1 flex flex-col overflow-hidden bg-stone-50/80">
+        <Header
+          flavors={flavors}
+          onAddFlavor={addFlavor}
+          onEditFlavor={editFlavor}
+          onDeleteFlavor={deleteFlavor}
+        />
+        <FlavorGrid
+          flavors={flavors}
+          activeCustomerCounts={activeCustomerCounts}
+          onSelectFlavor={handleSelectFlavor}
+        />
       </div>
 
-      {/* Right Side: Order Summary / Receipt */}
-      <div className="w-full md:w-96 bg-white border-t md:border-t-0 md:border-l border-slate-200 flex flex-col shadow-xl z-10 h-1/3 md:h-auto">
-        <div className="p-6 border-b border-slate-100 bg-slate-50/50">
-          <h2 className="text-lg font-semibold text-slate-800 uppercase tracking-wide">Current Order</h2>
-          <p className="text-sm text-slate-500">Session Summary</p>
+      {/* ───── Right: Order Panel ───── */}
+      <div className="w-full md:w-[380px] bg-white border-t md:border-t-0 md:border-l border-stone-200/80 flex flex-col md:shadow-[-8px_0_30px_-12px_rgba(0,0,0,0.08)] z-10 min-h-[40vh] md:min-h-0 md:h-auto">
+        {/* Panel Header + Customer Selector */}
+        <div className="px-3.5 pt-3.5 pb-3 sm:px-5 sm:pt-5 sm:pb-4 border-b border-stone-100">
+          <div className="flex items-center justify-between mb-2.5 sm:mb-3.5">
+            <h2 className="text-sm sm:text-[15px] font-bold text-stone-900">
+              Current Order
+            </h2>
+            {totalWings > 0 && (
+              <span className="text-[11px] sm:text-xs font-semibold text-orange-600 bg-orange-50 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full">
+                {totalWings} {totalWings === 1 ? "wing" : "wings"}
+              </span>
+            )}
+          </div>
+          <CustomerSelector
+            customers={customers}
+            orderingFor={orderingFor}
+            onSelectCustomer={setOrderingFor}
+            onAddCustomer={addCustomer}
+            onRemoveCustomer={removeCustomer}
+          />
         </div>
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-1">
-          {Object.entries(orderSummary).length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center text-slate-400 opacity-60">
-              <span className="text-4xl mb-2">🍗</span>
-              <p>No wings added yet</p>
-            </div>
-          ) : (
-            Object.entries(orderSummary).map(([flavor, count]) => (
-              <div key={flavor} className="flex justify-between items-center p-3 bg-slate-50 rounded-lg border border-slate-100 group">
-                <div className="flex items-center gap-3">
-                  <div className="bg-indigo-600 text-white text-xs font-bold h-6 w-6 rounded-full flex items-center justify-center">
-                    {count}
-                  </div>
-                  <span className="font-medium text-slate-900">{flavor}</span>
-                </div>
-                <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                  <button
-                    onClick={() => decrementFlavor(flavor)}
-                    className="h-7 w-7 flex items-center justify-center rounded-full text-slate-400 hover:text-red-500 hover:bg-red-50 transition-colors"
-                    title="Remove one"
-                  >
-                    -
-                  </button>
-                  <button
-                    onClick={() => incrementFlavor(flavor)}
-                    className="h-7 w-7 flex items-center justify-center rounded-full text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-                    title="Add one"
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
+        {/* Order Items */}
+        <div className="flex-1 overflow-y-auto scrollbar-thin">
+          <OrderItems
+            byPerson={byPerson}
+            onIncrement={(flavor, name) => incrementFlavor(flavor, name)}
+            onDecrement={(flavor, name) => decrementFlavor(flavor, name)}
+          />
         </div>
 
-        {/* Recent History / Log (Optional, maybe keep it collapsible or at bottom) */}
-        <div className="p-4 bg-slate-50 border-t border-slate-100 max-h-48 overflow-y-auto">
-          <h3 className="text-xs font-semibold text-slate-400 uppercase mb-2">Recent Log</h3>
-          <ul className="space-y-1">
-            {orders.slice(0, 5).map((order) => (
-              <li key={order.id} className="text-xs flex justify-between text-slate-500">
-                <span>{order.flavor}</span>
+        {/* Footer — Total, Receipt, New Order & End Session */}
+        <div className="border-t border-stone-100 p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:pb-5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-xs sm:text-sm font-medium text-stone-400">
+                Total Wings
+              </span>
+              {confirmedBatches.length > 0 && (
                 <button
-                  onClick={() => removeOrder(order.id)}
-                  className="text-red-400 hover:text-red-600"
-                  title="Remove"
+                  type="button"
+                  onClick={() => setHistoryOpen(true)}
+                  className="text-[10px] sm:text-[11px] font-semibold text-emerald-600 bg-emerald-50 hover:bg-emerald-100 px-1.5 py-0.5 rounded-full transition-colors touch-manipulation flex items-center gap-1"
                 >
-                  ×
+                  <History className="h-2.5 w-2.5" />
+                  {confirmedBatches.length} order
+                  {confirmedBatches.length > 1 ? "s" : ""}
                 </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="p-6 bg-slate-900 text-white mt-auto">
-          <div className="flex justify-between items-end mb-4">
-            <span className="text-slate-400 font-medium">Total Wings</span>
-            <span className="text-4xl font-bold">{totalWings}</span>
+              )}
+            </div>
+            <span className="text-2xl sm:text-3xl font-extrabold text-stone-900 tabular-nums">
+              {totalWings}
+            </span>
           </div>
-          <button
-            onClick={() => setOrders([])}
-            className="w-full py-3 bg-slate-800 hover:bg-slate-700 rounded-lg text-slate-300 font-medium transition-colors"
-            disabled={orders.length === 0}
-          >
-            Start New Order
-          </button>
+
+          {/* Order History Dialog */}
+          <HistoryDialog
+            open={historyOpen}
+            onOpenChange={setHistoryOpen}
+            confirmedBatches={confirmedBatches}
+          />
+
+          {/* Receipt + New Order row */}
+          <div className="flex gap-2">
+            <ReceiptDialog
+              open={receiptOpen}
+              onOpenChange={setReceiptOpen}
+              byPerson={byPerson}
+              totalWings={totalWings}
+              orderNumber={confirmedBatches.length + 1}
+              onConfirm={handleConfirmOrder}
+            />
+
+            {/* New Order (clear without confirming) */}
+            <button
+              onClick={clearOrders}
+              disabled={orders.length === 0}
+              className="py-2.5 sm:py-3 px-4 bg-stone-100 hover:bg-stone-200 disabled:bg-stone-50 disabled:text-stone-300 text-stone-600 text-sm sm:text-base font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-1.5 active:scale-[0.98] touch-manipulation"
+              title="Clear current order"
+            >
+              <RotateCcw className="h-4 w-4" />
+            </button>
+          </div>
+
+          {/* End Session */}
+          <EndSessionDialog
+            open={endSessionOpen}
+            onOpenChange={setEndSessionOpen}
+            orders={orders}
+            confirmedBatches={confirmedBatches}
+            allSessionOrders={allSessionOrders}
+            byPerson={byPerson}
+            exporting={exporting}
+            onExportImage={exportAsImage}
+            onExportPdf={exportAsPdf}
+            onNewSession={handleNewSession}
+          />
         </div>
       </div>
+
+      {/* Hidden receipt for export capture */}
+      <ExportReceipt
+        ref={receiptRef}
+        orders={orders}
+        confirmedBatches={confirmedBatches}
+        allSessionOrders={allSessionOrders}
+        byPerson={byPerson}
+      />
     </main>
   );
 }

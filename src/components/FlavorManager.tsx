@@ -14,7 +14,6 @@ import {
     DialogHeader,
     DialogTitle,
     DialogTrigger,
-    DialogFooter,
 } from "@/components/ui/dialog"
 import {
     Form,
@@ -73,9 +72,13 @@ export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlav
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="text-slate-400 hover:text-slate-600">
-                    <Settings className="h-5 w-5" />
-                    <span className="sr-only">Manage Flavors</span>
+                <Button
+                    variant="ghost"
+                    size="sm"
+                    className="text-stone-400 hover:text-orange-500 hover:bg-orange-50/60 gap-1.5"
+                >
+                    <Settings className="h-4 w-4" />
+                    <span className="text-xs font-medium hidden sm:inline">Manage</span>
                 </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
@@ -101,7 +104,11 @@ export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlav
                                     </FormItem>
                                 )}
                             />
-                            <Button type="submit" size="icon">
+                            <Button
+                                type="submit"
+                                size="icon"
+                                className="bg-orange-500 hover:bg-orange-600 shrink-0"
+                            >
                                 {editingFlavor ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                             </Button>
                             {editingFlavor && (
@@ -112,28 +119,33 @@ export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlav
                         </form>
                     </Form>
 
-                    <div className="text-sm font-medium text-muted-foreground">Existing Flavors</div>
-                    <ScrollArea className="h-[300px] w-full rounded-md border p-4">
-                        <div className="space-y-2">
+                    <div className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
+                        Existing Flavors
+                    </div>
+                    <ScrollArea className="h-[300px] w-full rounded-xl border p-3">
+                        <div className="space-y-1.5">
                             {flavors.map((flavor) => (
-                                <div key={flavor} className="flex items-center justify-between p-2 rounded-lg bg-slate-50 border group hover:bg-slate-100 transition-colors">
-                                    <span className="font-medium text-sm">{flavor}</span>
-                                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                                <div
+                                    key={flavor}
+                                    className="flex items-center justify-between py-2.5 px-3 rounded-xl bg-stone-50/80 border border-stone-100 group hover:bg-stone-100/80 transition-colors"
+                                >
+                                    <span className="font-medium text-sm text-stone-700">{flavor}</span>
+                                    <div className="flex gap-1 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-8 w-8 text-blue-500 hover:text-blue-700 hover:bg-blue-50"
+                                            className="h-8 w-8 text-orange-500 hover:text-orange-700 hover:bg-orange-50"
                                             onClick={() => startEdit(flavor)}
                                         >
-                                            <Pencil className="h-4 w-4" />
+                                            <Pencil className="h-3.5 w-3.5" />
                                         </Button>
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className="h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50"
+                                            className="h-8 w-8 text-red-400 hover:text-red-600 hover:bg-red-50"
                                             onClick={() => onDeleteFlavor(flavor)}
                                         >
-                                            <Trash2 className="h-4 w-4" />
+                                            <Trash2 className="h-3.5 w-3.5" />
                                         </Button>
                                     </div>
                                 </div>
