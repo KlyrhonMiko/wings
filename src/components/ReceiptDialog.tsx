@@ -54,7 +54,7 @@ export function ReceiptDialog({
           Receipt
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[400px] p-0 overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh]">
+      <DialogContent className="sm:max-w-[400px] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[85vh]">
         <DialogHeader className="sr-only">
           <DialogTitle>Current Order Receipt</DialogTitle>
         </DialogHeader>
@@ -116,7 +116,7 @@ export function ReceiptDialog({
                           {flavor}
                         </span>
                         <span className="text-stone-400 text-[10px] sm:text-xs flex-shrink-0 ml-2">
-                          {count} pc{count > 1 ? "s" : ""}
+                          {count} order{count > 1 ? "s" : ""}
                         </span>
                       </div>
                     ))}
@@ -124,7 +124,7 @@ export function ReceiptDialog({
                   <div className="flex justify-between items-baseline font-mono text-xs text-stone-400 mt-2 pt-1.5 border-t border-stone-100">
                     <span>Subtotal</span>
                     <span className="font-semibold text-stone-600">
-                      {personTotal} wing{personTotal > 1 ? "s" : ""}
+                      {personTotal} order{personTotal > 1 ? "s" : ""}
                     </span>
                   </div>
                 </div>
@@ -149,7 +149,7 @@ export function ReceiptDialog({
                       {flavor}
                     </span>
                     <span className="text-stone-400 text-[10px] sm:text-xs flex-shrink-0 ml-2">
-                      {count} pc{count > 1 ? "s" : ""}
+                      {count} order{count > 1 ? "s" : ""}
                     </span>
                   </div>
                 ))}
@@ -173,7 +173,7 @@ export function ReceiptDialog({
               </span>
             </span>
           </div>
-          <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-stone-100 bg-stone-50">
+          <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-stone-100 bg-stone-50 pb-safe">
             <button
               onClick={onConfirm}
               className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white text-sm sm:text-base font-semibold rounded-xl transition-all duration-200 shadow-md shadow-emerald-500/20 flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"

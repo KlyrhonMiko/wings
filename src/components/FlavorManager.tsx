@@ -84,15 +84,15 @@ export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlav
                     <span className="text-xs font-medium hidden sm:inline">Manage</span>
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
+            <DialogContent className="sm:max-w-[425px] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[85vh]">
+                <DialogHeader className="px-4 sm:px-6 pt-2 sm:pt-4 pb-2 shrink-0">
                     <DialogTitle>Manage Flavors</DialogTitle>
                     <DialogDescription>
                         Add, edit, or remove wing flavors.
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="space-y-4 py-4">
+                <div className="space-y-4 px-4 sm:px-6 py-3 sm:py-4 flex-1 overflow-y-auto">
                     {!isAdding && !editingFlavor ? (
                         <Button
                             onClick={() => setIsAdding(true)}
@@ -139,7 +139,7 @@ export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlav
                     <div className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
                         Existing Flavors
                     </div>
-                    <ScrollArea className="h-[300px] w-full rounded-xl border p-3">
+                    <ScrollArea className="h-[250px] sm:h-[300px] w-full rounded-xl border p-3">
                         <div className="space-y-1.5">
                             {flavors.map((flavor) => (
                                 <div

@@ -68,28 +68,39 @@ export function Header({
       </div>
 
       <Dialog open={clearDialogOpen} onOpenChange={setClearDialogOpen}>
-        <DialogContent className="sm:max-w-[425px]">
-          <DialogHeader>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader className="sr-only">
             <DialogTitle>Clear All Saved Data</DialogTitle>
             <DialogDescription>
-              This will reset all flavors and customers back to defaults. This
-              action cannot be undone.
+              This will reset all flavors and customers back to defaults.
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2 sm:gap-0">
-            <Button
-              variant="outline"
-              onClick={() => setClearDialogOpen(false)}
-            >
-              Cancel
-            </Button>
-            <Button
-              variant="destructive"
+          <div className="text-center pt-4 sm:pt-6 pb-3 px-4 sm:px-6">
+            <div className="inline-flex h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-red-100 items-center justify-center mb-3">
+              <Trash2 className="h-5 w-5 sm:h-6 sm:w-6 text-red-500" />
+            </div>
+            <h3 className="text-lg font-bold text-stone-900 tracking-tight">
+              Clear All Saved Data
+            </h3>
+            <p className="text-sm text-stone-500 mt-1 leading-relaxed">
+              This will reset all flavors and customers back to defaults. This
+              action cannot be undone.
+            </p>
+          </div>
+          <div className="px-4 sm:px-6 pb-5 sm:pb-6 pb-safe space-y-2">
+            <button
               onClick={handleClearConfirm}
+              className="w-full py-2.5 sm:py-3 bg-red-500 hover:bg-red-600 text-white text-sm sm:text-base font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"
             >
               Clear Data
-            </Button>
-          </DialogFooter>
+            </button>
+            <button
+              onClick={() => setClearDialogOpen(false)}
+              className="w-full py-2.5 sm:py-3 bg-stone-100 hover:bg-stone-200 text-stone-600 text-sm sm:text-base font-medium rounded-xl transition-all duration-200 flex items-center justify-center active:scale-[0.98] touch-manipulation"
+            >
+              Cancel
+            </button>
+          </div>
         </DialogContent>
       </Dialog>
     </header>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Plus, UserPlus } from "lucide-react";
+import { Plus, UserPlus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -145,11 +145,20 @@ export function CustomerSelector({
               </button>
             )}
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[360px]">
-            <DialogHeader>
+          <DialogContent className="sm:max-w-[400px]">
+            <DialogHeader className="sr-only">
               <DialogTitle>Add Customer</DialogTitle>
             </DialogHeader>
-            <div className="flex gap-2 pt-2">
+            <div className="text-center pt-4 sm:pt-6 pb-3 px-4 sm:px-6">
+              <div className="inline-flex h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 items-center justify-center shadow-md shadow-orange-500/20 mb-3">
+                <UserPlus className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+              </div>
+              <h3 className="text-lg font-bold text-stone-900 tracking-tight">
+                Add Customer
+              </h3>
+              <p className="text-xs text-stone-400 mt-0.5">Enter a name to start ordering</p>
+            </div>
+            <div className="px-4 sm:px-6 pb-5 sm:pb-6 pb-safe space-y-3">
               <Input
                 placeholder="Customer name"
                 value={newCustomerName}
@@ -160,9 +169,10 @@ export function CustomerSelector({
                     handleAddCustomer();
                   }
                 }}
-                className="flex-1"
+                className="h-11 text-base"
+                autoFocus
               />
-              <Button
+              <button
                 onClick={handleAddCustomer}
                 disabled={
                   !newCustomerName.trim() ||
@@ -172,11 +182,11 @@ export function CustomerSelector({
                       toCamelCase(newCustomerName.trim()).toLowerCase()
                   )
                 }
-                className="bg-orange-500 hover:bg-orange-600"
+                className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 disabled:from-stone-100 disabled:to-stone-100 disabled:text-stone-400 disabled:shadow-none text-white text-sm sm:text-base font-semibold rounded-xl transition-all duration-200 shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"
               >
-                <UserPlus className="h-4 w-4 mr-1.5" />
-                Add
-              </Button>
+                <UserPlus className="h-4 w-4" />
+                Add Customer
+              </button>
             </div>
           </DialogContent>
         </Dialog>
@@ -188,31 +198,38 @@ export function CustomerSelector({
             if (!open) setConfirmRemoveCustomer(null);
           }}
         >
-          <DialogContent className="sm:max-w-[320px]">
-            <DialogHeader>
+          <DialogContent className="sm:max-w-[400px]">
+            <DialogHeader className="sr-only">
               <DialogTitle>Remove Customer</DialogTitle>
             </DialogHeader>
-            <p className="text-sm text-stone-500">
-              Remove{" "}
-              <span className="font-semibold text-stone-700">
-                {confirmRemoveCustomer}
-              </span>{" "}
-              from the list?
-            </p>
-            <div className="flex gap-2 pt-2">
-              <Button
-                variant="outline"
-                onClick={() => setConfirmRemoveCustomer(null)}
-                className="flex-1"
-              >
-                Cancel
-              </Button>
-              <Button
+            <div className="text-center pt-4 sm:pt-6 pb-3 px-4 sm:px-6">
+              <div className="inline-flex h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-red-100 items-center justify-center mb-3">
+                <Trash2 className="h-5 w-5 sm:h-6 sm:w-6 text-red-500" />
+              </div>
+              <h3 className="text-lg font-bold text-stone-900 tracking-tight">
+                Remove Customer
+              </h3>
+              <p className="text-sm text-stone-500 mt-1">
+                Remove{" "}
+                <span className="font-semibold text-stone-700">
+                  {confirmRemoveCustomer}
+                </span>{" "}
+                from the list?
+              </p>
+            </div>
+            <div className="px-4 sm:px-6 pb-5 sm:pb-6 pb-safe space-y-2">
+              <button
                 onClick={executeRemoveCustomer}
-                className="flex-1 bg-red-500 hover:bg-red-600 text-white"
+                className="w-full py-2.5 sm:py-3 bg-red-500 hover:bg-red-600 text-white text-sm sm:text-base font-semibold rounded-xl transition-all duration-200 flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"
               >
                 Remove
-              </Button>
+              </button>
+              <button
+                onClick={() => setConfirmRemoveCustomer(null)}
+                className="w-full py-2.5 sm:py-3 bg-stone-100 hover:bg-stone-200 text-stone-600 text-sm sm:text-base font-medium rounded-xl transition-all duration-200 flex items-center justify-center active:scale-[0.98] touch-manipulation"
+              >
+                Cancel
+              </button>
             </div>
           </DialogContent>
         </Dialog>

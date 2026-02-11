@@ -81,14 +81,14 @@ export function WingEntryForm({ onOrderAdded, recentFlavors = [], trigger }: Win
                 )}
             </DialogTrigger>
             <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
+                <DialogHeader className="px-4 sm:px-6 pt-2 sm:pt-4 pb-0 shrink-0">
                     <DialogTitle>Add Wing Order</DialogTitle>
                     <DialogDescription>
                         Record your latest wing experience.
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 pt-4">
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 px-4 sm:px-6 pt-4 pb-5 sm:pb-6 pb-safe">
                         <FormField
                             control={form.control}
                             name="flavor"
@@ -131,7 +131,7 @@ export function WingEntryForm({ onOrderAdded, recentFlavors = [], trigger }: Win
                                                                     setComboboxOpen(false)
                                                                 }}
                                                             >
-                                                                Create "{searchValue}"
+                                                                Create &quot;{searchValue}&quot;
                                                             </div>
                                                         )}
                                                         {!searchValue && "No recent flavors found."}
@@ -166,7 +166,7 @@ export function WingEntryForm({ onOrderAdded, recentFlavors = [], trigger }: Win
                                                                 }}
                                                             >
                                                                 <Plus className="mr-2 h-4 w-4" />
-                                                                Create "{searchValue}"
+                                                                Create &quot;{searchValue}&quot;
                                                             </CommandItem>
                                                         )}
                                                     </CommandGroup>
@@ -178,9 +178,12 @@ export function WingEntryForm({ onOrderAdded, recentFlavors = [], trigger }: Win
                                 </FormItem>
                             )}
                         />
-                        <DialogFooter>
-                            <Button type="submit" className="w-full">Save Order</Button>
-                        </DialogFooter>
+                        <button
+                            type="submit"
+                            className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-sm sm:text-base font-semibold rounded-xl transition-all duration-200 shadow-md shadow-orange-500/20 flex items-center justify-center gap-2 active:scale-[0.98] touch-manipulation"
+                        >
+                            Save Order
+                        </button>
                     </form>
                 </Form>
             </DialogContent>

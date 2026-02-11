@@ -51,7 +51,7 @@ export function EndSessionDialog({
           End Session
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[440px] p-0 overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh]">
+      <DialogContent className="sm:max-w-[440px] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[85vh]">
         <DialogHeader className="sr-only">
           <DialogTitle>Session Summary</DialogTitle>
         </DialogHeader>
@@ -292,7 +292,7 @@ export function EndSessionDialog({
           </div>
 
           {/* Actions */}
-          <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-stone-100 bg-stone-50 space-y-2">
+          <div className="px-4 sm:px-6 py-4 sm:py-5 border-t border-stone-100 bg-stone-50 pb-safe space-y-2">
             {/* Export row */}
             <div className="flex gap-2">
               <button

@@ -31,7 +31,7 @@ export function HistoryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[440px] p-0 overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[85vh]">
+      <DialogContent className="sm:max-w-[440px] overflow-hidden flex flex-col max-h-[85vh] sm:max-h-[85vh]">
         <DialogHeader className="sr-only">
           <DialogTitle>Order History</DialogTitle>
         </DialogHeader>
