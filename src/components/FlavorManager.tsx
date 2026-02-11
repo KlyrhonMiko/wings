@@ -4,7 +4,7 @@ import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { Pencil, Trash2, Plus, Settings } from "lucide-react"
+import { Pencil, Trash2, Plus, Settings, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -40,6 +40,7 @@ interface FlavorManagerProps {
 
 export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlavor }: FlavorManagerProps) {
     const [open, setOpen] = useState(false)
+    const [isAdding, setIsAdding] = useState(false)
     const [editingFlavor, setEditingFlavor] = useState<string | null>(null)
 
     const form = useForm<z.infer<typeof formSchema>>({
@@ -55,6 +56,7 @@ export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlav
             setEditingFlavor(null)
         } else {
             onAddFlavor(values.flavor)
+            setIsAdding(false)
         }
         form.reset()
     }
@@ -66,6 +68,7 @@ export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlav
 
     const cancelEdit = () => {
         setEditingFlavor(null)
+        setIsAdding(false)
         form.reset()
     }
 
@@ -90,34 +93,48 @@ export function FlavorManager({ flavors, onAddFlavor, onEditFlavor, onDeleteFlav
                 </DialogHeader>
 
                 <div className="space-y-4 py-4">
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-2">
-                            <FormField
-                                control={form.control}
-                                name="flavor"
-                                render={({ field }) => (
-                                    <FormItem className="flex-1">
-                                        <FormControl>
-                                            <Input placeholder="Enter flavor name..." {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                            <Button
-                                type="submit"
-                                size="icon"
-                                className="bg-orange-500 hover:bg-orange-600 shrink-0"
-                            >
-                                {editingFlavor ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-                            </Button>
-                            {editingFlavor && (
-                                <Button type="button" variant="outline" onClick={cancelEdit}>
-                                    Cancel
+                    {!isAdding && !editingFlavor ? (
+                        <Button
+                            onClick={() => setIsAdding(true)}
+                            variant="outline"
+                            className="w-full border-dashed border-2 h-12 text-stone-500 hover:border-orange-400 hover:text-orange-600 hover:bg-orange-50/50"
+                        >
+                            <Plus className="mr-2 h-4 w-4" />
+                            Add New Flavor
+                        </Button>
+                    ) : (
+                        <Form {...form}>
+                            <form onSubmit={form.handleSubmit(onSubmit)} className="flex gap-2 animate-in fade-in slide-in-from-top-2 duration-200">
+                                <FormField
+                                    control={form.control}
+                                    name="flavor"
+                                    render={({ field }) => (
+                                        <FormItem className="flex-1">
+                                            <FormControl>
+                                                <Input
+                                                    placeholder={editingFlavor ? "Edit flavor name..." : "New flavor name..."}
+                                                    {...field}
+                                                    autoFocus
+                                                />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <Button
+                                    type="submit"
+                                    size="icon"
+                                    className="bg-orange-500 hover:bg-orange-600 shrink-0"
+                                >
+                                    {editingFlavor ? <Pencil className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
                                 </Button>
-                            )}
-                        </form>
-                    </Form>
+                                <Button type="button" variant="ghost" size="icon" onClick={cancelEdit}>
+                                    <span className="sr-only">Cancel</span>
+                                    <X className="h-4 w-4" />
+                                </Button>
+                            </form>
+                        </Form>
+                    )}
 
                     <div className="text-xs font-semibold text-stone-400 uppercase tracking-wider">
                         Existing Flavors

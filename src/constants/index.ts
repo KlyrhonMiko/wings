@@ -11,6 +11,7 @@ export const DEFAULT_FLAVORS = [
   "Garlic Parmesan",
   "Yangnyeom",
   "Spicy Maple",
+  "Thai Mayo",
 ];
 
 export const DEFAULT_CUSTOMERS: string[] = [];

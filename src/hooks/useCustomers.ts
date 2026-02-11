@@ -90,6 +90,14 @@ export function useCustomers() {
     setOrderingFor("");
   };
 
+  const clearLocalStorage = () => {
+    localStorage.removeItem("wing-flavors");
+    localStorage.removeItem("wing-customers");
+    setFlavors(DEFAULT_FLAVORS);
+    setCustomers(DEFAULT_CUSTOMERS);
+    setOrderingFor("");
+  };
+
   const effectiveCustomer = orderingFor.trim() || "—";
 
   return {
@@ -105,5 +113,6 @@ export function useCustomers() {
     addCustomer,
     removeCustomer,
     clearCustomers,
+    clearLocalStorage,
   };
 }

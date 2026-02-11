@@ -2,6 +2,15 @@
 
 import { useState } from "react";
 import { RotateCcw, History } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 import { useOrders } from "@/hooks/useOrders";
 import { useCustomers } from "@/hooks/useCustomers";
@@ -45,6 +54,7 @@ export default function Home() {
     addCustomer,
     removeCustomer,
     clearCustomers,
+    clearLocalStorage,
   } = useCustomers();
 
   const { receiptRef, exporting, exportAsImage, exportAsPdf } = useExport();
@@ -53,6 +63,7 @@ export default function Home() {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [endSessionOpen, setEndSessionOpen] = useState(false);
+  const [showNoCustomerAlert, setShowNoCustomerAlert] = useState(false);
 
   // ── Derived data ──
   const byPerson = groupByPerson(orders);
@@ -64,6 +75,10 @@ export default function Home() {
 
   // ── Handlers ──
   const handleSelectFlavor = (flavor: string) => {
+    if (customers.length === 0) {
+      setShowNoCustomerAlert(true);
+      return;
+    }
     addOrder(flavor, orderingFor);
   };
 
@@ -92,6 +107,7 @@ export default function Home() {
           onAddFlavor={addFlavor}
           onEditFlavor={editFlavor}
           onDeleteFlavor={deleteFlavor}
+          onClearLocalStorage={clearLocalStorage}
         />
         <FlavorGrid
           flavors={flavors}
@@ -198,6 +214,23 @@ export default function Home() {
             onExportPdf={exportAsPdf}
             onNewSession={handleNewSession}
           />
+
+          {/* Alert: No Customer Selected */}
+          <Dialog open={showNoCustomerAlert} onOpenChange={setShowNoCustomerAlert}>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>No Customer Selected</DialogTitle>
+                <DialogDescription>
+                  Please add a customer first to start an order.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button onClick={() => setShowNoCustomerAlert(false)}>
+                  OK
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
