@@ -1,13 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { RotateCcw, History } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { RotateCcw, History, UserX } from "lucide-react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -217,18 +214,29 @@ export default function Home() {
 
           {/* Alert: No Customer Selected */}
           <Dialog open={showNoCustomerAlert} onOpenChange={setShowNoCustomerAlert}>
-            <DialogContent className="sm:max-w-[425px]">
-              <DialogHeader>
+            <DialogContent className="sm:max-w-[400px]">
+              <DialogHeader className="sr-only">
                 <DialogTitle>No Customer Selected</DialogTitle>
-                <DialogDescription>
-                  Please add a customer first to start an order.
-                </DialogDescription>
               </DialogHeader>
-              <DialogFooter>
-                <Button onClick={() => setShowNoCustomerAlert(false)}>
-                  OK
-                </Button>
-              </DialogFooter>
+              <div className="text-center pt-4 sm:pt-6 pb-3 px-4 sm:px-6">
+                <div className="inline-flex h-10 w-10 sm:h-12 sm:w-12 rounded-xl bg-amber-100 items-center justify-center mb-3">
+                  <UserX className="h-5 w-5 sm:h-6 sm:w-6 text-amber-600" />
+                </div>
+                <h3 className="text-lg font-bold text-stone-900 tracking-tight">
+                  No Customer Selected
+                </h3>
+                <p className="text-sm text-stone-500 mt-1">
+                  Please add a customer first before placing an order.
+                </p>
+              </div>
+              <div className="px-4 sm:px-6 pb-5 sm:pb-6 pb-safe">
+                <button
+                  onClick={() => setShowNoCustomerAlert(false)}
+                  className="w-full py-2.5 sm:py-3 bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white text-sm sm:text-base font-semibold rounded-xl transition-all duration-200 shadow-md shadow-orange-500/20 flex items-center justify-center active:scale-[0.98] touch-manipulation"
+                >
+                  Got it
+                </button>
+              </div>
             </DialogContent>
           </Dialog>
         </div>

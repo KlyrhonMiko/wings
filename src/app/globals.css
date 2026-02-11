@@ -111,9 +111,13 @@
   }
 }
 
-/* Safe area support for notched devices */
-@supports (padding-bottom: env(safe-area-inset-bottom)) {
+/* Safe area support — guarantees comfortable bottom padding on all devices */
+.pb-safe {
+  padding-bottom: 1.25rem;
+}
+
+@supports (padding-bottom: max(0px, env(safe-area-inset-bottom))) {
   .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
   }
 }
