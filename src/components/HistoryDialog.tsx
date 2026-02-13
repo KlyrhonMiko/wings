@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/dialog";
 import type { OrderBatch } from "@/types";
 import { groupByPerson, groupByFlavor } from "@/lib/utils";
+import { Separator } from "@/components/ui/separator";
 
 interface HistoryDialogProps {
   open: boolean;
@@ -25,9 +26,6 @@ export function HistoryDialog({
     (sum, b) => sum + b.items.length,
     0
   );
-  const allItems = confirmedBatches.flatMap((b) => b.items);
-  const byFlavor = groupByFlavor(allItems);
-  const flavorEntries = Object.entries(byFlavor).sort(([, a], [, b]) => b - a);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -58,8 +56,12 @@ export function HistoryDialog({
         <div className="flex-1 overflow-y-auto scrollbar-thin bg-white">
           {/* Confirmed batches */}
           <div className="px-4 sm:px-6 py-3 sm:py-4 space-y-5">
-            {confirmedBatches.map((batch) => {
+            {confirmedBatches.map((batch, idx) => {
               const batchByPerson = groupByPerson(batch.items);
+              const batchByFlavor = groupByFlavor(batch.items);
+              const batchFlavorEntries = Object.entries(batchByFlavor).sort(
+                ([, a], [, b]) => b - a
+              );
               return (
                 <div key={batch.orderNumber}>
                   <div className="flex items-center gap-2 mb-2.5">
@@ -110,35 +112,37 @@ export function HistoryDialog({
                       </div>
                     )
                   )}
+
+                  {/* Per-order flavor summary */}
+                  {batchFlavorEntries.length > 0 && (
+                    <div className="mt-2 pt-2 border-t border-stone-100">
+                      <div className="text-[10px] font-bold text-stone-500 uppercase tracking-wider mb-1 pl-1">
+                        Summary
+                      </div>
+                      <div className="space-y-0.5">
+                        {batchFlavorEntries.map(([flavor, count]) => (
+                          <div
+                            key={`summary-${batch.orderNumber}-${flavor}`}
+                            className="flex justify-between items-baseline font-mono text-xs sm:text-sm pl-1"
+                          >
+                            <span className="text-stone-600">
+                              <span className="text-stone-400 mr-2">
+                                {count}x
+                              </span>
+                              {flavor}
+                            </span>
+                            <span className="text-stone-400 text-[10px] sm:text-xs flex-shrink-0 ml-2">
+                              {count} pc{count > 1 ? "s" : ""}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
               );
             })}
           </div>
-
-          {/* Flavor summary (all orders) */}
-          {flavorEntries.length > 0 && (
-            <div className="px-4 sm:px-6 py-3 sm:py-4">
-              <div className="text-[11px] font-bold text-stone-900 uppercase tracking-wider mb-2">
-                Flavor summary
-              </div>
-              <div className="space-y-1">
-                {flavorEntries.map(([flavor, count]) => (
-                  <div
-                    key={`hist-summary-${flavor}`}
-                    className="flex justify-between items-baseline font-mono text-xs sm:text-sm"
-                  >
-                    <span className="text-stone-700">
-                      <span className="text-stone-400 mr-2">{count}x</span>
-                      {flavor}
-                    </span>
-                    <span className="text-stone-400 text-[10px] sm:text-xs flex-shrink-0 ml-2">
-                      {count} pc{count > 1 ? "s" : ""}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
 
           <div className="border-t-2 border-dashed border-stone-200 mx-4 sm:mx-6" />
         </div>
